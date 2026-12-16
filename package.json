@@ -1,0 +1,54 @@
+{
+  "name": "@zunstar/flow-music",
+  "version": "0.1.0-alpha.5",
+  "description": "Local songwriting and music production tools for AI agents",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "22.x || 24.x || 26.x"
+  },
+  "bin": {
+    "juns-flow-music": "start.mjs"
+  },
+  "dependencies": {
+    "fflate": "0.8.4"
+  },
+  "files": [
+    "hands.py",
+    "pyproject.toml",
+    "uv-wheels.json",
+    "start.mjs",
+    "uv.lock",
+    "juns_flow_music.py",
+    "groove.py",
+    "skills",
+    "examples",
+    "STUDIO.md",
+    "studio.html",
+    "platform.mjs",
+    "juns_platform.py",
+    "browser_client.py",
+    "SECURITY.md",
+    "README.ko.md"
+  ],
+  "os": [
+    "darwin",
+    "win32"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zunstar/juns-flow-music.git"
+  },
+  "homepage": "https://github.com/zunstar/juns-flow-music#readme",
+  "bugs": {
+    "url": "https://github.com/zunstar/juns-flow-music/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "alpha"
+  }
+}

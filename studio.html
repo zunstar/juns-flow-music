@@ -1,0 +1,78 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JUNS Flow Music · 가사 스튜디오</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101116;color:#efeff5;font:15px/1.6 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:30px}header,.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #34343e;padding-bottom:18px}strong,b{color:#bcf887}h1{font-size:30px;letter-spacing:-1.5px;margin:18px 0 4px}h2{font-size:17px}p,small{color:#b6b7c7}section{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:26px}article,aside{background:#1a1c24;border:1px solid #30323e;border-radius:20px;padding:20px;margin-top:18px}aside{align-self:start;position:sticky;top:16px}button,label.pick{background:#30323f;border:0;border-radius:10px;padding:10px 14px;color:white;font:inherit;cursor:pointer;display:inline-block}button:hover,label.pick:hover{background:#464959}.primary{background:#bcf887!important;color:#142309;font-weight:700}textarea,input{background:#11131a;border:1px solid #404350;color:white;border-radius:9px;font:inherit;padding:9px;max-width:100%}textarea,audio,canvas{width:100%}textarea{resize:vertical}input[type=number]{width:90px}input[type=range]{accent-color:#bcf887}canvas{border-radius:12px;display:block}#meter{height:95px}#frames>div{border-top:1px solid #383a45;padding:14px 6px}#frames .active{border-left:3px solid #bcf887;padding-left:12px;background:#232b27}#frames textarea{margin-top:8px}#msg{color:#bcf887}#time{font-variant-numeric:tabular-nums}button:disabled{opacity:.45} @media(max-width:800px){section{display:flex;flex-direction:column}aside{position:static;width:100%}#screen{max-width:300px;margin:auto}main{padding:14px}}
+</style>
+<main><header><div><strong>♫ &nbsp; JUNS FLOW MUSIC</strong>　/　가사 스튜디오</div><small>로컬 편집　·　9:16</small></header>
+<h1>노래 한 줄에 장면 하나</h1><p>곡을 듣고, 가사가 시작되는 순간을 찍어 주세요. 장면 설명은 눈에 보이는 행동으로 적으면 좋아요.</p>
+<section><div>
+<article><div class="row"><label class="pick primary">음원 열기<input hidden type=file accept="audio/*" id="song"></label><span id="title">음원을 골라 주세요</span></div>
+<canvas id="meter" width="920" height="140"></canvas><audio controls id="audio"></audio>
+<div class="row"><b id="time">0.0초</b><span id="pitch">음높이 대기 중</span><label>크기 <input id="gain" type=range min="0" max="1" value="1" step=".01"></label></div>
+<small>막대는 낮은 소리부터 높은 소리까지의 세기입니다. 음이름은 한 음이 또렷할 때만 참고하세요.</small>
+<div class="row">시작(초)<input type=number id="start" min="0" value="0" step=".1">끝(초)<input type=number id="end" min="0" step=".1"><button id="play">구간 듣기</button></div>
+<label><input id="fade" type=checkbox checked> 마지막 0.6초를 부드럽게 줄이기</label></article>
+<article><h2>01　가사와 그림 분위기</h2><textarea id="lyrics" rows="4">막차를 놓쳐서 다행이야
+네 앞에선 또 뛰었을 테니까
+왼쪽 한 번, 오른쪽 한 번
+오늘은 끈이 참 잘 묶인다</textarea>
+<textarea id="style" rows="2">비 온 뒤 서울의 밤, 남색 코트와 흰 운동화를 신은 같은 성인 주인공, 청록색 그림자와 살구색 가로등, 섬세한 애니메이션 배경</textarea>
+<div class="row"><button id="build">가사로 장면 나누기</button><button id="save">장면표 저장</button><label class="pick">장면표 열기<input hidden type=file accept=".json" id="load"></label></div></article>
+<article><h2>02　가사에 맞춰 장면 바꾸기</h2><p>첫 줄은 구간 시작에 맞춥니다. 다음 줄이 들릴 때마다 아래 버튼을 누르세요. 잘못 찍은 시간은 직접 고칠 수 있습니다.</p><div class="row"><button id="tap" class="primary">2번째 줄 시작 찍기</button><button id="reset">다시 찍기</button></div><div id="frames"></div></article></div>
+<aside><div class="row"><b>미리보기</b><small>720 × 1280</small></div><canvas id="screen" width="720" height="1280"></canvas><p id="msg" role="status">예시 가사입니다. 실제 곡에 맞춰 바꿔 주세요.</p><button id="export" class="primary">영상 저장</button><p>재생 시간만큼 걸립니다. 저장 중에는 이 탭을 열어 두세요. 음원과 그림은 별도로 보관하세요.</p></aside></section></main>
+<script>
+const $=s=>document.getElementById(s),a=$('audio'),c=$('screen'),g=c.getContext('2d'),m=$('meter').getContext('2d'),say=t=>$('msg').textContent=t;
+let autoTiming=true;let ctx,an,vol,out,rows=[],next=1,rec,range=false,last=-1,oldUrl;
+const start=()=>+$('start').value,end=()=>+$('end').value;
+function setup(){
+ if(!ctx){ctx=new AudioContext();an=ctx.createAnalyser();an.fftSize=4096;vol=ctx.createGain();out=ctx.createMediaStreamDestination();ctx.createMediaElementSource(a).connect(an).connect(vol);vol.connect(ctx.destination);vol.connect(out)}
+ ctx.resume()
+}
+a.onplay=setup;
+$('song').onchange=e=>{let f=e.target.files[0];if(!f)return;range=false;if(oldUrl)URL.revokeObjectURL(oldUrl);a.src=oldUrl=URL.createObjectURL(f);$('title').textContent=f.name;a.onloadedmetadata=()=>{$('start').value=0;$('end').value=Math.min(60,a.duration);if(autoTiming){rows.forEach((r,i)=>r.at=i*end()/rows.length);drawRows()}say('가사를 확인한 후 구간 듣기를 누르세요.')}};
+const example=['막차 후미등이 젖은 차도에 길게 번지고, 달리던 발이 멈춘다','휴대폰의 통화 버튼 위에서 엄지가 멈춘다. 얼굴에 작은 웃음이 번진다','정류장 벤치에 앉아 풀린 흰 운동화 끈을 천천히 감는다','두 발을 가지런히 놓고 고개를 든다. 빈 도로 건너편 불이 켜진다'];
+const original=$('lyrics').value;
+function build(){const lines=$('lyrics').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!lines.length)return say('가사를 넣어 주세요.');if(rows.length&&!confirm('현재 시간 표시와 그림 연결을 새로 만들까요?'))return;
+ autoTiming=true;rows=lines.map((lyric,i)=>({lyric,at:start()+i*((end()||20)-start())/lines.length,scene:$('lyrics').value===original?example[i]:'',image:null}));next=1;drawRows()}
+function drawRows(){
+ $('frames').replaceChildren();last=-1;
+ rows.forEach((r,i)=>{let d=document.createElement('div');d.innerHTML='<div class="row"><input type=number min=0 step=.01 aria-label="시작 초"><b></b><label class="pick">그림 넣기<input type=file hidden accept="image/*"></label></div><textarea rows=2 placeholder="장소, 손짓, 빛의 변화 등 눈에 보이는 행동"></textarea>';
+ let [n,f]=d.querySelectorAll('input'),s=d.querySelector('textarea');n.value=r.at.toFixed(2);n.onchange=()=>{autoTiming=false;r.at=+n.value;if(!i)$('start').value=r.at};d.querySelector('b').textContent=r.lyric;s.value=r.scene;s.oninput=()=>r.scene=s.value;
+ if(r.image)d.querySelector('label').firstChild.textContent='그림 교체';
+ f.onchange=async()=>{if(f.files[0]){r.image=await createImageBitmap(f.files[0]);r.file=f.files[0].name;drawRows();a.currentTime=r.at}};$('frames').append(d)});
+ $('tap').textContent=next<rows.length?(next+1)+'번째 줄 시작 찍기':'시간 표시 완료'}
+$('build').onclick=build;
+$('start').onchange=()=>{if(rows.length){rows[0].at=start();drawRows()}};
+$('tap').onclick=()=>{if(next>=rows.length)return;if(a.paused||a.currentTime<=rows[next-1].at||a.currentTime>=end())return say('먼저 구간을 재생해 주세요.');autoTiming=false;rows[next++].at=a.currentTime;drawRows()};
+$('reset').onclick=()=>{next=1;drawRows();play()};
+function save(blob,file){let link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=file;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),30000)}
+$('save').onclick=()=>save(new Blob([JSON.stringify({start:start(),end:end(),style:$('style').value,rows:rows.map(({image,...r},i)=>({...r,prompt:[$('style').value,r.scene||r.lyric,'세로 9:16, 하단 자막 여백, 화면 글자 없음'].join('. '),id:i+1}))},null,2)]),'scenes.json');
+$('load').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());if(!j.rows.length||!j.rows.every(r=>Number.isFinite(r.at)&&typeof r.lyric==='string'))throw Error();autoTiming=false;rows=j.rows.map(r=>({...r,image:null}));$('lyrics').value=rows.map(r=>r.lyric).join('\n');$('style').value=j.style;$('start').value=j.start;$('end').value=j.end;next=1;drawRows();say('원본 음원과 그림은 다시 선택해 주세요.')}catch{say('장면표를 읽지 못했습니다.')}};
+function valid(){return a.duration&&start()>=0&&end()<=a.duration+.001&&end()>start()}
+async function play(){if(!valid())return say('음원과 시작·끝 시간을 확인하세요.');setup();range=true;a.currentTime=start();await a.play()}
+$('play').onclick=play;
+function frame(){
+ const t=a.currentTime;let i=Math.max(0,rows.findLastIndex(r=>r.at<=t)),r=rows[i];
+ if(i!==last){[...$('frames').children].forEach((d,k)=>d.classList.toggle('active',k===i));last=i}
+ $('time').textContent=t.toFixed(1)+'초';
+ let bg=g.createLinearGradient(0,0,720,1280);bg.addColorStop(0,'#1e5160');bg.addColorStop(1,'#161325');g.fillStyle=bg;g.fillRect(0,0,720,1280);
+ if(r?.image){let p=r.image,z=Math.max(720/p.width,1280/p.height)*(1+.055*Math.min(1,Math.max(0,(t-r.at)/Math.max(.01,(rows[i+1]?.at??end())-r.at))));g.drawImage(p,(720-p.width*z)/2,(1280-p.height*z)/2,p.width*z,p.height*z)}
+ else{g.fillStyle='#ffc487';g.beginPath();g.arc(365,490,112,0,7);g.fill();g.fillStyle='#121d31';for(let j=0;j<16;j++)g.fillRect(j*48,540+90*Math.sin(j*13),49,800)}
+ g.textAlign='center';g.fillStyle='#fff6e3';g.font='bold 43px sans-serif';g.lineWidth=5;g.strokeStyle='#080d1bb3';let lines=[''];for(let ch of r?.lyric||''){if(g.measureText(lines.at(-1)+ch).width>620)lines.push('');lines[lines.length-1]+=ch}lines.forEach((line,k)=>{let y=992+(k-lines.length+1)*60;g.strokeText(line,360,y);g.fillText(line,360,y)});
+ if(an){vol.gain.value=+$('gain').value*(range&&$('fade').checked?Math.max(0,Math.min(1,(end()-t)/.6)):1);
+ const f=new Uint8Array(an.frequencyBinCount);an.getByteFrequencyData(f);m.clearRect(0,0,920,140);for(let k=0;k<92;k++){let h=f[Math.floor(Math.pow(k/92,2)*800)]/2;m.fillStyle=k%4?'#ae92fb':'#bcf887';m.fillRect(k*10,135-h,6,h)}
+ if(!a.paused&&Math.floor(t*60)%5===0){let w=new Float32Array(2048);an.getFloatTimeDomainData(w);let best=.68,lag=0;for(let j=Math.floor(ctx.sampleRate/900);j<Math.min(1000,ctx.sampleRate/70);j++){let x=0,y=0,z=0;for(let k=0;k<1024;k+=2){x+=w[k]*w[k+j];y+=w[k]**2;z+=w[k+j]**2}let v=x/Math.sqrt(y*z);if(y>.02&&v>best){best=v;lag=j}}
+ const note=Math.round(69+12*Math.log2(ctx.sampleRate/lag/440));$('pitch').textContent=lag?'추정 '+['도','도♯','레','레♯','미','파','파♯','솔','솔♯','라','라♯','시'][note%12]+(Math.floor(note/12)-1):'여러 소리가 겹쳐요'}
+ }
+ if(range&&(t>=end()||a.ended)){range=false;a.pause();if(rec?.state==='recording')rec.stop()}
+ requestAnimationFrame(frame)}
+$('export').onclick=async()=>{
+ if(!valid()||!rows.length||rows[0].at!==start()||rows.some((r,i)=>r.at>=end()||i&&r.at<=rows[i-1].at))return say('가사 시간을 구간 안에서 순서대로 맞춰 주세요.');
+ if(rows.some(r=>!r.image)&&!confirm('그림이 없는 장면에 기본 배경을 사용할까요?'))return;
+ setup();const mime=['video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));if(!mime)return say('Chrome에서 다시 열어 주세요.');
+ const stream=c.captureStream(30);stream.addTrack(out.stream.getAudioTracks()[0]);const chunks=[];
+ rec=new MediaRecorder(stream,{mimeType:mime});rec.ondataavailable=e=>chunks.push(e.data);
+ rec.onstop=()=>{save(new Blob(chunks,{type:mime}),'short.'+(mime.includes('mp4')?'mp4':'webm'));stream.getVideoTracks()[0].stop();document.querySelector('section').inert=false;say('저장한 영상의 소리와 자막을 확인하세요.')};
+ a.pause();a.currentTime=start();await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));document.querySelector('section').inert=true;say('영상 저장 중…');rec.start();await play()};
+build();frame();
+</script></html>
