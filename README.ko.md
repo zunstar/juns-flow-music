@@ -1,4 +1,19 @@
-# JUNS Flow Music 알파 설치
+# JUNS Flow Music
+
+[English](README.md#english) · [보안](SECURITY.md) · [기여 방법](CONTRIBUTING.md)
+
+곡을 들으며 가사 한 줄마다 시작 시각과 그림을 지정하고 세로 영상으로 저장할 수 있습니다.
+
+![막차 예제 음원과 가사 세 줄을 불러온 가사 스튜디오와 세로 영상 미리보기](docs/screenshots/studio-ko.png)
+
+<details>
+<summary>가사별 시작 시각과 장면 설명 보기</summary>
+
+![정류장, 강물, 하늘 장면을 각각 0초, 3초, 6초에 배치한 장면표](docs/screenshots/timing-ko.png)
+
+</details>
+
+## 알파 설치
 
 아래 명령 중 사용하는 AI 앱에 맞는 한 줄만 실행하고 앱을 다시 시작하세요. npm 공개 전에는 아래 로컬 파일 설치 방법을 사용하세요.
 
@@ -6,8 +21,6 @@
 codex mcp add juns-flow-music -- npx -y @zunstar/flow-music@alpha
 claude mcp add --scope user juns-flow-music -- npx -y @zunstar/flow-music@alpha
 ```
-
-# JUNS Flow Music
 
 ## 실행 환경
 
@@ -36,11 +49,11 @@ uv run --locked juns_flow_music.py demo
 Node.js 26 LTS(기존 22·24 LTS도 지원)과 로컬 tgz가 필요합니다. 로컬 파일을 쓰는 방법입니다. 아래 한 줄 중 사용하는 앱의 명령에서 경로를 실제 파일 위치로 바꾸세요. Windows 경로는 C:/Downloads/처럼 씁니다.
 
 ```sh
-codex mcp add juns-flow-music -- npx -y --package="/path/zunstar-flow-music-0.1.0-alpha.5.tgz" juns-flow-music
+codex mcp add juns-flow-music -- npx -y --package="/path/zunstar-flow-music-0.1.0-alpha.6.tgz" juns-flow-music
 ```
 
 ```sh
-claude mcp add --scope user juns-flow-music -- npx -y --package="/path/zunstar-flow-music-0.1.0-alpha.5.tgz" juns-flow-music
+claude mcp add --scope user juns-flow-music -- npx -y --package="/path/zunstar-flow-music-0.1.0-alpha.6.tgz" juns-flow-music
 ```
 
 앱을 다시 시작하세요. 최초 실행 때 인터넷에서 음악 제작 환경을 내려받습니다. 설치가 오래 걸리면 위 명령에서 npx부터 마지막까지 복사하고 끝에 doctor를 붙여 먼저 실행하세요.
