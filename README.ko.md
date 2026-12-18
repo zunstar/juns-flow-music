@@ -4,6 +4,8 @@
 
 곡을 들으며 가사 한 줄마다 시작 시각과 그림을 지정하고 세로 영상으로 저장할 수 있습니다.
 
+JUNS Browser 없이 곡을 기획하고 리듬을 비교할 수 있습니다. Flow Music을 조작할 때만 Browser를 연결하세요. `studio_guide("producer")`에 12초 곡의 두 가지 편곡 예시가 있습니다.
+
 ![막차 예제 음원과 가사 세 줄을 불러온 가사 스튜디오와 세로 영상 미리보기](docs/screenshots/studio-ko.png)
 
 <details>
@@ -15,7 +17,7 @@
 
 ## 알파 설치
 
-아래 명령 중 사용하는 AI 앱에 맞는 한 줄만 실행하고 앱을 다시 시작하세요. npm 공개 전에는 아래 로컬 파일 설치 방법을 사용하세요.
+아래 명령 중 사용하는 AI 앱에 맞는 한 줄만 실행하고 앱을 다시 시작하세요.
 
 ```sh
 codex mcp add juns-flow-music -- npx -y @zunstar/flow-music@alpha
@@ -49,11 +51,11 @@ uv run --locked juns_flow_music.py demo
 Node.js 26 LTS(기존 22·24 LTS도 지원)과 로컬 tgz가 필요합니다. 로컬 파일을 쓰는 방법입니다. 아래 한 줄 중 사용하는 앱의 명령에서 경로를 실제 파일 위치로 바꾸세요. Windows 경로는 C:/Downloads/처럼 씁니다.
 
 ```sh
-codex mcp add juns-flow-music -- npx -y --package="/path/zunstar-flow-music-0.1.0-alpha.6.tgz" juns-flow-music
+codex mcp add juns-flow-music -- npx -y --package="/path/zunstar-flow-music-0.3.0.tgz" juns-flow-music
 ```
 
 ```sh
-claude mcp add --scope user juns-flow-music -- npx -y --package="/path/zunstar-flow-music-0.1.0-alpha.6.tgz" juns-flow-music
+claude mcp add --scope user juns-flow-music -- npx -y --package="/path/zunstar-flow-music-0.3.0.tgz" juns-flow-music
 ```
 
 앱을 다시 시작하세요. 최초 실행 때 인터넷에서 음악 제작 환경을 내려받습니다. 설치가 오래 걸리면 위 명령에서 npx부터 마지막까지 복사하고 끝에 doctor를 붙여 먼저 실행하세요.
@@ -64,7 +66,7 @@ claude mcp add --scope user juns-flow-music -- npx -y --package="/path/zunstar-f
 ## Flow Music 사용하기
 
 Chrome 연결에는 JUNS Browser를 한 번 설치하세요.
-[공식 화면](https://flowmusic.google/)에서 직접 로그인하고 JUNS Browser 아이콘으로 탭 하나를 연결합니다. 다시 누르면 해제합니다.
+[공식 화면](https://flowmusic.google/)에서 직접 로그인하고 JUNS Browser 아이콘으로 작업할 탭을 각각 연결합니다. 다시 누르면 해제합니다.
 연결 중 선택한 화면의 요소 이름이 AI에 전달되며 로컬 사용자 권한을 가진 프로그램이 통신할 수 있습니다. 승인한 생성 범위와 간격은 스킬이 안내합니다. 코드가 크레딧을 차단하지는 않습니다.
 
 ## 도구와 제한
@@ -88,11 +90,4 @@ studio.html을 Chrome으로 열고 음원을 선택합니다. 원하는 구간�
 
 ## 공통 브라우저 연결
 
-JUNS Browser가 Chrome 연결을 담당합니다. 영상과 음악 제작 앱은 별도 확장을 설치하거나 등록하지 않습니다. 처음 한 번만 사용하는 AI 앱에 맞는 명령을 실행하세요. 파일 경로는 실제 로컬 배포 파일 위치로 바꿉니다.
-
-```sh
-codex mcp add juns-browser -- npx -y --package="/path/zunstar-browser-0.1.0-alpha.2.tgz" juns-browser
-claude mcp add --scope user juns-browser -- npx -y --package="/path/zunstar-browser-0.1.0-alpha.2.tgz" juns-browser
-```
-
-앱을 다시 시작한 뒤 Chrome의 chrome://extensions에서 개발자 모드를 켜고 압축해제된 확장 프로그램 로드로 홈 폴더의 `.juns-browser/runtime/packages/extension`을 선택합니다. 사용하려는 HTTPS 탭에서 JUNS Browser 아이콘을 눌러 ON을 확인합니다. 같은 제품의 탭은 하나만 승인하세요. 아이콘을 다시 누르거나 주소가 바뀌면 해제됩니다. 기존 개별 확장은 자동 이전하지 않습니다. AI 앱에 JUNS Browser가 연결돼 있어도 Chrome 탭 승인은 별도입니다.
+[JUNS Browser 설치 안내](https://github.com/zunstar/juns-browser#한국어)를 따라 Chrome 확장과 MCP 서버를 한 번만 연결하세요. `music_tabs()`로 탭 번호를 확인하세요. 여러 탭을 승인했다면 `music_inspect`, `music_fill`, `music_click`에 같은 `tab` 번호를 지정하세요. 해당 탭이 하나면 번호를 생략할 수 있습니다.

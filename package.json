@@ -1,6 +1,6 @@
 {
   "name": "@zunstar/flow-music",
-  "version": "0.1.0-alpha.6",
+  "version": "0.3.0",
   "description": "Local songwriting and music production tools for AI agents",
   "license": "MIT",
   "type": "module",
